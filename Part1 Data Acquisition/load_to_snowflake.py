@@ -10,9 +10,13 @@
 # ── Install in Colab:
 # !pip install snowflake-connector-python pandas
 
+import os
 import snowflake.connector
 from snowflake.connector.pandas_tools import write_pandas
 import pandas as pd
+
+# ── Always resolve CSV paths relative to this script's own folder ──
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
 # ─────────────────────────────────────────
 # ⚠️  YOUR SNOWFLAKE CREDENTIALS — EDIT THIS SECTION
