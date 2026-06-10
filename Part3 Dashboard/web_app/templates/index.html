@@ -176,28 +176,131 @@
         </div>
       </div>
 
-      <!-- Interactive Web Pivot / Explorer Table -->
+      <!-- Interactive Web Pivot & Slice-and-Dice Explorer -->
       <div class="viz-card pivot-card animate-on-scroll">
         <div class="viz-header">
-          <h2><i class="fa-solid fa-table icon"></i> Category Performance Explorer</h2>
-          <div class="filter-controls">
-            <input type="text" id="pivot-search" placeholder="Filter category...">
+          <h2><i class="fa-solid fa-cube icon"></i> Interactive Pivot & Slice-and-Dice Explorer</h2>
+          <span class="badge">Multi-Dimensional Analysis</span>
+        </div>
+        
+        <!-- Pivot Controls Layout -->
+        <div class="pivot-controls-container">
+          <div class="pivot-selectors">
+            <div class="control-group">
+              <label for="pivot-row-select"><i class="fa-solid fa-arrows-left-right"></i> Row Dimension</label>
+              <select id="pivot-row-select">
+                <option value="CATEGORY" selected>Category</option>
+                <option value="SUB_CATEGORY">Sub-Category</option>
+                <option value="BRAND">Brand</option>
+                <option value="SEGMENT">Customer Segment</option>
+                <option value="GENDER">Customer Gender</option>
+                <option value="CHANNEL">Sales Channel</option>
+                <option value="PAYMENT_METHOD">Payment Method</option>
+                <option value="YEAR">Year</option>
+                <option value="MONTH_NAME">Month</option>
+              </select>
+            </div>
+            
+            <div class="control-group">
+              <label for="pivot-col-select"><i class="fa-solid fa-arrows-up-down"></i> Column Dimension</label>
+              <select id="pivot-col-select">
+                <option value="NONE" selected>None (Flat Grouping)</option>
+                <option value="CATEGORY">Category</option>
+                <option value="BRAND">Brand</option>
+                <option value="SEGMENT">Customer Segment</option>
+                <option value="CHANNEL">Sales Channel</option>
+                <option value="YEAR">Year</option>
+                <option value="MONTH_NAME">Month</option>
+              </select>
+            </div>
+            
+            <div class="control-group">
+              <label for="pivot-metric-select"><i class="fa-solid fa-calculator"></i> Value Metric</label>
+              <select id="pivot-metric-select">
+                <option value="REVENUE" selected>Revenue ($)</option>
+                <option value="MARGIN">Margin ($)</option>
+                <option value="QUANTITY">Quantity (Units)</option>
+                <option value="ORDERS">Orders (Count)</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="pivot-actions">
+            <button id="toggle-filter-btn" class="btn btn-secondary">
+              <i class="fa-solid fa-filter"></i> Filters <span id="active-filter-count" class="filter-count-badge hidden">0</span>
+            </button>
+            <button id="export-csv-btn" class="btn btn-secondary" title="Export current view to CSV">
+              <i class="fa-solid fa-download"></i> Export CSV
+            </button>
+            <button id="reset-pivot-btn" class="btn btn-danger-outline" title="Reset to defaults">
+              <i class="fa-solid fa-rotate-left"></i> Reset
+            </button>
           </div>
         </div>
-        <div class="table-wrapper">
-          <table class="data-table" id="pivot-table">
-            <thead>
-              <tr>
-                <th onclick="sortTable(0)">Category <i class="fa-solid fa-sort"></i></th>
-                <th onclick="sortTable(1)">Total Revenue <i class="fa-solid fa-sort"></i></th>
-                <th onclick="sortTable(2)">Total Margin <i class="fa-solid fa-sort"></i></th>
-                <th onclick="sortTable(3)">Profit Margin % <i class="fa-solid fa-sort"></i></th>
-              </tr>
-            </thead>
-            <tbody id="pivot-tbody">
-              <!-- Dynamically populated -->
-            </tbody>
-          </table>
+        
+        <!-- Collapsible Multi-Select Filter Panel -->
+        <div id="pivot-filter-drawer" class="pivot-filter-drawer hidden">
+          <div class="filter-drawer-header">
+            <h3>Active Slice Filters</h3>
+            <button id="clear-all-filters" class="btn-link">Clear All</button>
+          </div>
+          <div class="filter-sections-grid">
+            <div class="filter-section">
+              <h4>Category</h4>
+              <div class="checkbox-list" id="filter-list-category">
+                <!-- Dynamically generated checkboxes -->
+              </div>
+            </div>
+            <div class="filter-section">
+              <h4>Customer Segment</h4>
+              <div class="checkbox-list" id="filter-list-segment">
+                <!-- Dynamically generated checkboxes -->
+              </div>
+            </div>
+            <div class="filter-section">
+              <h4>Sales Channel</h4>
+              <div class="checkbox-list" id="filter-list-channel">
+                <!-- Dynamically generated checkboxes -->
+              </div>
+            </div>
+            <div class="filter-section">
+              <h4>Year</h4>
+              <div class="checkbox-list" id="filter-list-year">
+                <!-- Dynamically generated checkboxes -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pivot Visual & Table Grid -->
+        <div class="pivot-main-grid">
+          <!-- Pivot Chart Visualization -->
+          <div class="pivot-chart-container">
+            <div class="chart-wrapper" style="height: 280px;">
+              <canvas id="pivotChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Pivot Table Data -->
+          <div class="pivot-table-container">
+            <div class="pivot-table-header-bar">
+              <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" id="pivot-search" placeholder="Search rows...">
+              </div>
+              <span id="pivot-row-count" class="row-count-text">Showing 0 rows</span>
+            </div>
+            <div class="table-wrapper pivot-table-wrapper" style="max-height: 350px;">
+              <table class="data-table" id="pivot-table">
+                <thead id="pivot-thead">
+                  <!-- Dynamically populated headers -->
+                </thead>
+                <tbody id="pivot-tbody">
+                  <!-- Dynamically populated body -->
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </div>
 

@@ -144,6 +144,140 @@ def get_dashboard_data():
             conn.close()
 
 # ─────────────────────────────────────────
+# API ENDPOINT: GET INTERACTIVE PIVOT DATA (SERVER-SIDE AGGREGATION)
+# ─────────────────────────────────────────
+@app.route("/api/pivot")
+def get_pivot_data():
+    conn = None
+    try:
+        # Get query parameters
+        row_dim = request.args.get("row", "CATEGORY").upper()
+        col_dim = request.args.get("col", "NONE").upper()
+        metric = request.args.get("metric", "REVENUE").upper()
+
+        # Mappings to database columns
+        dim_mapping = {
+            "CATEGORY": "p.CATEGORY",
+            "SUB_CATEGORY": "p.SUB_CATEGORY",
+            "BRAND": "p.BRAND",
+            "SEGMENT": "c.SEGMENT",
+            "GENDER": "c.GENDER",
+            "CHANNEL": "f.CHANNEL",
+            "PAYMENT_METHOD": "f.PAYMENT_METHOD",
+            "YEAR": "d.YEAR",
+            "MONTH_NAME": "d.MONTH_NAME"
+        }
+
+        metric_mapping = {
+            "REVENUE": "ROUND(SUM(f.REVENUE), 2)",
+            "MARGIN": "ROUND(SUM(f.MARGIN), 2)",
+            "QUANTITY": "SUM(f.QUANTITY)",
+            "ORDERS": "COUNT(DISTINCT f.ORDER_ID)"
+        }
+
+        db_row = dim_mapping.get(row_dim, "p.CATEGORY")
+        db_col = dim_mapping.get(col_dim, None) if col_dim != "NONE" else None
+        db_metric = metric_mapping.get(metric, "SUM(f.REVENUE)")
+
+        # Build SELECT fields and GROUP BY
+        select_fields = [f"{db_row} AS ROW_VAL"]
+        group_fields = [db_row]
+
+        if db_col:
+            select_fields.append(f"{db_col} AS COL_VAL")
+            group_fields.append(db_col)
+
+        select_fields.append(f"{db_metric} AS METRIC_VAL")
+
+        # Build WHERE clauses from filters
+        where_clauses = []
+        params = []
+
+        categories = request.args.get("categories")
+        if categories:
+            cat_list = [c.strip() for c in categories.split(",") if c.strip()]
+            if cat_list:
+                where_clauses.append(f"p.CATEGORY IN ({','.join(['%s']*len(cat_list))})")
+                params.extend(cat_list)
+
+        segments = request.args.get("segments")
+        if segments:
+            seg_list = [s.strip() for s in segments.split(",") if s.strip()]
+            if seg_list:
+                where_clauses.append(f"c.SEGMENT IN ({','.join(['%s']*len(seg_list))})")
+                params.extend(seg_list)
+
+        channels = request.args.get("channels")
+        if channels:
+            chan_list = [ch.strip() for ch in channels.split(",") if ch.strip()]
+            if chan_list:
+                where_clauses.append(f"f.CHANNEL IN ({','.join(['%s']*len(chan_list))})")
+                params.extend(chan_list)
+
+        years = request.args.get("years")
+        if years:
+            year_list = [y.strip() for y in years.split(",") if y.strip()]
+            if year_list:
+                where_clauses.append(f"d.YEAR IN ({','.join(['%s']*len(year_list))})")
+                params.extend([int(y) for y in year_list])
+
+        where_str = ""
+        if where_clauses:
+            where_str = "WHERE " + " AND ".join(where_clauses)
+
+        # Compile SQL Query
+        select_str = ", ".join(select_fields)
+        group_str = ", ".join(group_fields)
+
+        query = f"""
+            SELECT {select_str}
+            FROM FCT_SALES f
+            JOIN DIM_PRODUCT p ON f.PRODUCT_KEY = p.PRODUCT_KEY
+            JOIN DIM_CUSTOMER c ON f.CUSTOMER_KEY = c.CUSTOMER_KEY
+            JOIN DIM_DATE d ON f.DATE_KEY = d.DATE_KEY
+            {where_str}
+            GROUP BY {group_str}
+            ORDER BY ROW_VAL ASC
+        """
+
+        conn = get_snowflake_conn()
+        cur = conn.cursor()
+        cur.execute(query, tuple(params))
+        results = cur.fetchall()
+        columns = [desc[0] for desc in cur.description]
+
+        rows = []
+        for row in results:
+            rows.append({columns[i]: (float(val) if isinstance(val, (int, float, type(None))) else str(val)) for i, val in enumerate(row)})
+
+        # Query unique filter lists if meta=true requested (only run on page load)
+        filter_metadata = {}
+        if request.args.get("meta") == "true":
+            cur.execute("SELECT DISTINCT CATEGORY FROM DIM_PRODUCT WHERE CATEGORY IS NOT NULL ORDER BY 1")
+            filter_metadata["categories"] = [r[0] for r in cur.fetchall()]
+
+            cur.execute("SELECT DISTINCT SEGMENT FROM DIM_CUSTOMER WHERE SEGMENT IS NOT NULL ORDER BY 1")
+            filter_metadata["segments"] = [r[0] for r in cur.fetchall()]
+
+            cur.execute("SELECT DISTINCT CHANNEL FROM FCT_SALES WHERE CHANNEL IS NOT NULL ORDER BY 1")
+            filter_metadata["channels"] = [r[0] for r in cur.fetchall()]
+
+            cur.execute("SELECT DISTINCT YEAR FROM DIM_DATE WHERE YEAR IS NOT NULL ORDER BY 1")
+            filter_metadata["years"] = [int(r[0]) for r in cur.fetchall()]
+
+        return jsonify({
+            "success": True,
+            "results": rows,
+            "metadata": filter_metadata if filter_metadata else None
+        })
+
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+    finally:
+        if conn:
+            conn.close()
+
+# ─────────────────────────────────────────
 # API ENDPOINT: NATURAL LANGUAGE CHAT "ASK YOUR DATA"
 # ─────────────────────────────────────────
 @app.route("/api/chat", methods=["POST"])
