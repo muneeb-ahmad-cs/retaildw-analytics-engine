@@ -1,0 +1,29 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Environments
+.env
+.venv
+venv/
+env/
+ENV/
+conda-env/
+
+# Large dataset files
+*.csv
+*.xlsx
+*.zip
+*.tar.gz
+
+# dbt Artifacts
+retail_dbt/target/
+retail_dbt/dbt_packages/
+retail_dbt/logs/
+
+# IDE files
+.vscode/
+.idea/
+.gemini/

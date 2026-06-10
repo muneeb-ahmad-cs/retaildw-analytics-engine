@@ -1,0 +1,63 @@
+version: 2
+
+models:
+  - name: dim_customer
+    description: "Customer dimension table containing demographics and account segmentation."
+    columns:
+      - name: customer_key
+        description: "Primary key for customer dimension"
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_product
+    description: "Product dimension table containing pricing, branding and category details."
+    columns:
+      - name: product_key
+        description: "Primary key for product dimension"
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_date
+    description: "Date dimension containing date breakdown components."
+    columns:
+      - name: date_key
+        description: "Primary key for date dimension"
+        tests:
+          - unique
+          - not_null
+
+  - name: fct_sales
+    description: "Transaction facts containing revenue, costs, margins, and competitor metrics."
+    columns:
+      - name: sales_key
+        description: "Primary key for sales fact (order item level)"
+        tests:
+          - unique
+          - not_null
+      - name: order_id
+        description: "Foreign key referencing the order"
+        tests:
+          - not_null
+      - name: customer_key
+        description: "Foreign key referencing dim_customer"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_customer')
+              field: customer_key
+      - name: product_key
+        description: "Foreign key referencing dim_product"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_product')
+              field: product_key
+      - name: date_key
+        description: "Foreign key referencing dim_date"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date')
+              field: date_key

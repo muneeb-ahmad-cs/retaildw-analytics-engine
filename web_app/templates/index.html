@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enterprise Retail Analytics Engine</title>
+  
+  <!-- Premium Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Custom Styling -->
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="app-header">
+    <div class="logo">
+      <i class="fa-solid fa-chart-pie logo-icon"></i>
+      <span>Retail<span>DW</span> Engine</span>
+    </div>
+  </header>
+
+  <main class="app-container">
+
+    <!-- Hero Greeting & Status Section -->
+    <section class="hero-section">
+      <div class="hero-left">
+        <h1>Mornin' RetailDW! <span class="wave">👋</span></h1>
+        <p>Take a look into your retail data warehouse analytics and insights.</p>
+      </div>
+      <div class="hero-right">
+        <div class="header-status">
+          <span class="status-indicator online"></span>
+          <span class="status-text">Connected to Snowflake</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- DW Health & Operations (Alerts Section) -->
+    <section class="alerts-section">
+      <h3 class="section-title">DW Health & Operations</h3>
+      <div class="alerts-grid">
+        <!-- Alert 1 -->
+        <div class="alert-card animate-on-scroll">
+          <div class="alert-icon blue">
+            <i class="fa-solid fa-database"></i>
+          </div>
+          <div class="alert-details">
+            <span class="alert-title">Snowflake Connector</span>
+            <span class="alert-subtitle">Active session verified</span>
+          </div>
+          <div class="alert-action">
+            <i class="fa-solid fa-check"></i>
+          </div>
+        </div>
+
+        <!-- Alert 2 -->
+        <div class="alert-card animate-on-scroll">
+          <div class="alert-icon purple">
+            <i class="fa-solid fa-arrows-spin"></i>
+          </div>
+          <div class="alert-details">
+            <span class="alert-title">dbt Data Models</span>
+            <span class="alert-subtitle">12 models materialized</span>
+          </div>
+          <div class="alert-action">
+            <i class="fa-solid fa-check"></i>
+          </div>
+        </div>
+
+        <!-- Alert 3 -->
+        <div class="alert-card animate-on-scroll">
+          <div class="alert-icon green">
+            <i class="fa-solid fa-clipboard-check"></i>
+          </div>
+          <div class="alert-details">
+            <span class="alert-title">dbt Schema Tests</span>
+            <span class="alert-subtitle">15/15 tests passing</span>
+          </div>
+          <div class="alert-action">
+            <i class="fa-solid fa-check"></i>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI Metrics Section -->
+    <section class="kpi-grid">
+      <!-- KPI 1: Revenue -->
+      <div class="kpi-card animate-on-scroll" id="card-revenue">
+        <div class="kpi-icon"><i class="fa-solid fa-sack-dollar"></i></div>
+        <div class="kpi-info">
+          <h3>Total Revenue</h3>
+          <p class="kpi-value" id="kpi-total-revenue">$0.00</p>
+        </div>
+      </div>
+      <!-- KPI 2: Margin -->
+      <div class="kpi-card animate-on-scroll" id="card-margin">
+        <div class="kpi-icon"><i class="fa-solid fa-chart-line"></i></div>
+        <div class="kpi-info">
+          <h3>Total Margin</h3>
+          <p class="kpi-value" id="kpi-total-margin">$0.00</p>
+        </div>
+      </div>
+      <!-- KPI 3: Orders -->
+      <div class="kpi-card animate-on-scroll" id="card-orders">
+        <div class="kpi-icon"><i class="fa-solid fa-cart-shopping"></i></div>
+        <div class="kpi-info">
+          <h3>Total Orders</h3>
+          <p class="kpi-value" id="kpi-total-orders">0</p>
+        </div>
+      </div>
+      <!-- KPI 4: AOV -->
+      <div class="kpi-card animate-on-scroll" id="card-aov">
+        <div class="kpi-icon"><i class="fa-solid fa-scale-unbalanced"></i></div>
+        <div class="kpi-info">
+          <h3>Average Order Value</h3>
+          <p class="kpi-value" id="kpi-avg-order-value">$0.00</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Visualizations Grid -->
+    <section class="viz-grid">
+      
+      <!-- Chart 1: Daily Revenue Trend -->
+      <div class="viz-card trend-card animate-on-scroll">
+        <div class="viz-header">
+          <h2><i class="fa-solid fa-chart-area icon"></i> Daily Revenue Trends</h2>
+          <span class="badge">Last 30 Days</span>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="dailyRevenueChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Chart 2: Top Performing Product Categories -->
+      <div class="viz-card category-card animate-on-scroll">
+        <div class="viz-header">
+          <h2><i class="fa-solid fa-tags icon"></i> Top Product Categories</h2>
+          <span class="badge">By Revenue & Margin</span>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="categoryChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Chart 3: Competitor Pricing Index -->
+      <div class="viz-card competitor-card animate-on-scroll">
+        <div class="viz-header">
+          <h2><i class="fa-solid fa-scale-balanced icon"></i> Competitor Price Index</h2>
+          <span class="badge">Our Average vs Competitor Average</span>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="competitorChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Chart 4: Customer Segment Performance -->
+      <div class="viz-card segment-card animate-on-scroll">
+        <div class="viz-header">
+          <h2><i class="fa-solid fa-users icon"></i> Customer Segment Performance</h2>
+          <span class="badge">By Revenue & Orders</span>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="segmentChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Interactive Web Pivot / Explorer Table -->
+      <div class="viz-card pivot-card animate-on-scroll">
+        <div class="viz-header">
+          <h2><i class="fa-solid fa-table icon"></i> Category Performance Explorer</h2>
+          <div class="filter-controls">
+            <input type="text" id="pivot-search" placeholder="Filter category...">
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table class="data-table" id="pivot-table">
+            <thead>
+              <tr>
+                <th onclick="sortTable(0)">Category <i class="fa-solid fa-sort"></i></th>
+                <th onclick="sortTable(1)">Total Revenue <i class="fa-solid fa-sort"></i></th>
+                <th onclick="sortTable(2)">Total Margin <i class="fa-solid fa-sort"></i></th>
+                <th onclick="sortTable(3)">Profit Margin % <i class="fa-solid fa-sort"></i></th>
+              </tr>
+            </thead>
+            <tbody id="pivot-tbody">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- GenAI Ask Your Data Section -->
+    <section class="ai-chat-section">
+      <div class="viz-card ai-card animate-on-scroll">
+        
+        <div class="ai-header">
+          <div class="ai-title">
+            <div class="ai-icon-pulse"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+            <div>
+              <h2>Ask Your Data</h2>
+              <p>Natural Language to Snowflake SQL Analytics Engine</p>
+            </div>
+          </div>
+          <span class="ai-tag">Powered by Gemini 2.5 Flash</span>
+        </div>
+
+        <div class="ai-input-bar">
+          <input type="text" id="chat-input" placeholder="e.g., Show total revenue for the top 5 customers" />
+          <button id="send-btn"><i class="fa-solid fa-paper-plane"></i> Run Query</button>
+        </div>
+
+        <div id="ai-loading" class="ai-loading hidden">
+          <div class="spinner"></div>
+          <span>Translating your question to Snowflake SQL & executing...</span>
+        </div>
+
+        <div id="ai-error" class="ai-error hidden">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <span id="error-message"></span>
+        </div>
+
+        <!-- AI Output Results -->
+        <div id="ai-output" class="ai-output hidden">
+          <div class="sql-block">
+            <div class="sql-header">
+              <span>Generated SQL Query</span>
+              <button onclick="copySQL()"><i class="fa-solid fa-copy"></i> Copy</button>
+            </div>
+            <pre><code id="generated-sql" class="language-sql"></code></pre>
+          </div>
+
+          <div class="query-results">
+            <h3>Query Execution Results</h3>
+            <div class="table-wrapper">
+              <table class="data-table" id="results-table">
+                <thead id="results-thead"></thead>
+                <tbody id="results-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    <p>Data Warehousing Grand Capstone Project &copy; 2026. Made with ❤️ and agentic systems.</p>
+  </footer>
+
+  <!-- App Logic -->
+  <script src="/static/app.js"></script>
+</body>
+</html>
